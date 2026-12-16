@@ -9,6 +9,28 @@ if (( $+functions[zpm] )); then
   zpm load zpm-zsh/helpers
 fi
 
+# Fallbacks for installs without zpm-zsh/helpers (oh-my-zsh, manual source)
+if (( ! $+functions[safe-compdef] )); then
+  function safe-compdef() {
+    local bin=$1
+    local fn=$2
+    local -a found
+
+    [[ -n "$fn" ]] && (( $+functions[compdef] )) || return 0
+    found=( ${^fpath}/_${fn}(N) )
+
+    if (( $#found )) || whence -w "_$fn" &>/dev/null; then
+      compdef "$bin=$fn"
+    fi
+  }
+fi
+
+if (( ! $+functions[is-true] )); then
+  function is-true() {
+    [[ -n "$1" && "$1" == (1|[Yy]([Ee][Ss]|)|[Tt]([Rr][Uu][Ee]|)|[Oo]([Nn]|)) ]]
+  }
+fi
+
 # Remove any existing alias of ls
 if (( $+aliases[ls] )); then
   unalias ls
@@ -166,6 +188,7 @@ else
   function lt() {
     tree "$@"
   }
+  safe-compdef lt tree
 
   function lta() {
     tree -a "$@"
