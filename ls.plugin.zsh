@@ -16,7 +16,7 @@ if (( ! $+functions[safe-compdef] )); then
     local fn=$2
     local -a found
 
-    [[ -n "$fn" ]] || return 0
+    [[ -n "$fn" ]] && (( $+functions[compdef] )) || return 0
     found=( ${^fpath}/_${fn}(N) )
 
     if (( $#found )) || whence -w "_$fn" &>/dev/null; then
