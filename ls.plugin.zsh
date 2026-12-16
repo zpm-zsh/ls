@@ -188,6 +188,7 @@ else
   function lt() {
     tree "$@"
   }
+  safe-compdef lt tree
 
   function lta() {
     tree -a "$@"
