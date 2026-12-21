@@ -7,6 +7,9 @@
 
 if (( $+functions[zpm] )); then
   zpm load zpm-zsh/helpers
+elif (( ! $+functions[safe-compdef] || ! $+functions[is-true] )); then
+  print -ru2 -- 'zpm-zsh/ls: not loaded, it requires https://github.com/zpm-zsh/helpers, load it before this plugin'
+  return 1
 fi
 
 # Remove any existing alias of ls
@@ -166,6 +169,7 @@ else
   function lt() {
     tree "$@"
   }
+  safe-compdef lt tree
 
   function lta() {
     tree -a "$@"
