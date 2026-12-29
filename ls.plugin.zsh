@@ -71,8 +71,12 @@ if [[ "$ZSH_LS_BACKEND" == "lsd" ]]; then
 elif [[ "$ZSH_LS_BACKEND" == "exa" || "$ZSH_LS_BACKEND" == "eza" ]]; then
   typeset -g exa_params; exa_params=('--icons' '--classify' '--group-directories-first' '--time-style=long-iso' '--group' '--color=auto')
 
-  if ! is-true "$ZSH_LS_DISABLE_GIT"; then
+  typeset -ga _ls_git_ignore=()
+  if ! is-true "$ZSH_LS_DISABLE_GIT" && command "$ZSH_LS_BACKEND" --git -ld . >/dev/null 2>&1; then
     exa_params+=('--git')
+  fi
+  if command "$ZSH_LS_BACKEND" --git-ignore -d . >/dev/null 2>&1; then
+    _ls_git_ignore+=(--git-ignore)
   fi
 
   function ls() {
@@ -81,7 +85,7 @@ elif [[ "$ZSH_LS_BACKEND" == "exa" || "$ZSH_LS_BACKEND" == "eza" ]]; then
   safe-compdef ls $ZSH_LS_BACKEND
 
   function l() {
-    $ZSH_LS_BACKEND --git-ignore "${exa_params[@]}" "$@"
+    $ZSH_LS_BACKEND "${_ls_git_ignore[@]}" "${exa_params[@]}" "$@"
   }
   safe-compdef l $ZSH_LS_BACKEND
 
@@ -177,3 +181,6 @@ else
   safe-compdef lta tree
 
 fi
+
+# Plugin managers such as zplug check the status of the sourced file.
+return 0
